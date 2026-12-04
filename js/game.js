@@ -97,7 +97,7 @@ $("maxbtn").onclick=maxAll;
 $("savebtn").onclick=()=>{$("savebtn").textContent=save()?"Opgeslagen!":"Opslaan mislukt";setTimeout(()=>$("savebtn").textContent="Nu opslaan",1500)};
 $("resetbtn").onclick=()=>{if(!$("resetbtn").dataset.sure){$("resetbtn").dataset.sure=1;$("resetbtn").textContent="Zeker? Klik nogmaals";setTimeout(()=>{delete $("resetbtn").dataset.sure;$("resetbtn").textContent="Hard reset"},3000)}else{g=fresh();nA=0;save();renderAch();draw();delete $("resetbtn").dataset.sure;$("resetbtn").textContent="Hard reset"}};
 function showTab(name){
- ["game","stats","achievements","settings"].forEach(tab=>{
+ ["game","upgrades","stats","achievements","settings"].forEach(tab=>{
   $(tab+"Tab").hidden=tab!==name;
   const buttonId=tab==="achievements"?"achTabBtn":tab+"TabBtn";
   $(buttonId).classList.toggle("active",tab===name);
@@ -105,6 +105,7 @@ function showTab(name){
  if(name==="stats")drawStats();
 }
 $("gameTabBtn").onclick=()=>showTab("game");
+$("upgradesTabBtn").onclick=()=>showTab("upgrades");
 $("statsTabBtn").onclick=()=>showTab("stats");
 $("achTabBtn").onclick=()=>showTab("achievements");
 $("settingsTabBtn").onclick=()=>showTab("settings");
@@ -162,7 +163,7 @@ addEventListener("keydown",e=>{
 });
 
 // Autobuyers
-const abCost=i=>i<8?T[i][1]*1e4:1e6;
+const abCost=i=>i<8?T[i][1]*1e6:1e8;
 const abT=(el,i)=>{el.textContent=g.ab[i]?(g.ab[i]==1?"Auto: AAN":"Auto: UIT"):"Auto · "+f(abCost(i));el.disabled=!g.ab[i]&&g.s<abCost(i)};
 function abClick(i){if(!g.ab[i]){const c=abCost(i);if(g.s>=c){g.s-=c;g.ab[i]=1}}else g.ab[i]=g.ab[i]==1?2:1}
 let ac=0;
