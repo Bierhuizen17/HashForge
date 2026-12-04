@@ -30,7 +30,7 @@ button:focus-visible{outline:2px solid #ffd06a;outline-offset:2px}
 button:disabled{opacity:.4;cursor:not-allowed;border-color:var(--bd)}
 .top{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .max-action{position:sticky;top:8px;z-index:10;margin:0 0 12px;padding:8px;border:1px solid var(--bd);border-radius:12px;background:rgba(9,11,17,.92);backdrop-filter:blur(10px);box-shadow:0 8px 20px rgba(0,0,0,.18)}
-.expert-points{align-self:center;margin-left:auto;padding:8px 11px;border:1px solid var(--bd);border-radius:9px;color:var(--ac);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.expert-points{display:flex;align-items:center;justify-content:center;align-self:center;margin-left:auto;min-width:190px;padding:9px 12px;border:1px solid rgba(255,159,28,.55);border-radius:9px;background:rgba(255,159,28,.045);color:var(--tx);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
 .danger-button{border-color:#b84a4a;color:#ffaaaa}
 .danger-button:hover:not(:disabled){background:#b84a4a;border-color:#c95a5a;color:#fff}
 .halv{border-color:rgba(255,159,28,.65);background:linear-gradient(120deg,rgba(247,147,26,.09),rgba(18,23,34,.97) 45%)}
