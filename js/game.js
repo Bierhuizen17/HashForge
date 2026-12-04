@@ -243,6 +243,7 @@ function tick(){
 }
 function draw(){
   const r=rate(),ps=currentProduction();
+  $("expertPointCount").textContent=g.rackPoints;
   $("sats").textContent=formatBits(g.s);
   $("btc").textContent=g.s/1e8<1000?(g.s/1e8).toFixed(8):f(g.s/1e8);
   $("ps").textContent=f(ps);
