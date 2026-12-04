@@ -25,7 +25,7 @@ Een kleine offline idle-game, gebaseerd op het originele Claude Artifact. Geen f
 - Vanaf 1 biljoen Bits gebruikt de teller wetenschappelijke notatie. Halvings resetten ook autobuyers.
 - Serverexpansie vereist zowel voldoende Bits in je saldo als dezelfde totale mijnopbrengst; de prijs stijgt per serverkern en elke kern geeft +25% op GPU-multipliers.
 - Handmatige mining, tijdelijke boosts en serverexpansies toegevoegd.
-- Elke serverexpansie geeft een Expert Mining-punt. In het Upgrades-tabblad kun je punten besteden aan een serverrack (+2% opbrengst), koelinstallatie (-2 °C doeltemperatuur) of miningfirmware (+1% opbrengst).
+- Elke serverexpansie geeft een Expert Mining-punt. In het Upgrades-tabblad kun je die besteden aan een serverrack (+2% Bits-opbrengst), koelinstallatie (-2 °C doeltemperatuur), miningfirmware (+1% Bits-opbrengst), miningpool (+2 procentpunt offline-efficiëntie, tot 100%) of efficiënte voeding (-2% overklokkosten, tot 50% korting).
 - Extra tabbladen voor upgrades, statistieken, 39 achievements en save-export/import.
 - Donkere interface opgefrist met een subtiele, bewegende Bits-achtergrond.
 - Achtergrondanimatie respecteert de systeeminstelling voor beperkte beweging.

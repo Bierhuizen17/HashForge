@@ -3,9 +3,9 @@ const gpu=i=>{const c=T[i][2],n=i<2?1:i<5?2:3,fw=92/n;let fans="";
  for(let k=0;k<n;k++){const cx=22+fw*k+fw/2,cy=32,r=Math.min(19,fw/2-2);
   fans+=`<circle cx="${cx}" cy="${cy}" r="${r+2}" fill="#07080b"/><g class="fan">${[0,60,120,180,240,300].map(a=>`<ellipse cx="${cx}" cy="${cy-r*.55}" rx="${r*.26}" ry="${r*.5}" fill="${c}" opacity=".9" transform="rotate(${a} ${cx} ${cy})"/>`).join("")}</g><circle cx="${cx}" cy="${cy}" r="3.5" fill="#07080b" stroke="${c}"/>`}
  return `<svg id="g${i}" class="gpu" viewBox="0 0 132 64"><rect x="0" y="2" width="8" height="58" rx="1" fill="#9aa0ab"/><rect x="6" y="5" width="122" height="52" rx="4" fill="#17261f"/><rect x="30" y="57" width="64" height="4" fill="#d4af37"/><rect x="100" y="1" width="20" height="6" rx="1" fill="#2a2d3a"/><rect x="14" y="5" width="106" height="54" rx="6" fill="#14151b" stroke="${c}" stroke-width="1.5"/><rect x="14" y="54" width="106" height="3" fill="${c}" opacity=".8"/>${fans}</svg>`};
-const fresh=()=>({s:10,a:Array(8).fill(0),b:Array(8).fill(0),t:0,h:0,tot:0,ab:Array(9).fill(0),ach:{},clicks:0,cores:0,expertPoints:0,rackUpgrades:0,coolingUpgrades:0,firmwareUpgrades:0,cooling:0,temp:30,boostUntil:0,boostCharges:0,last:Date.now()});
+const fresh=()=>({s:10,a:Array(8).fill(0),b:Array(8).fill(0),t:0,h:0,tot:0,ab:Array(9).fill(0),ach:{},clicks:0,cores:0,expertPoints:0,rackUpgrades:0,coolingUpgrades:0,firmwareUpgrades:0,poolUpgrades:0,powerUpgrades:0,cooling:0,temp:30,boostUntil:0,boostCharges:0,last:Date.now()});
 const STORAGE_KEY="hashdim1";
-const SAVE_VERSION=5;
+const SAVE_VERSION=6;
 const arrayOr=(value,length,validator)=>Array.from({length},(_,i)=>validator(value?.[i])?value[i]:0);
 const finiteOr=(value,fallback=0)=>typeof value==="number"&&Number.isFinite(value)&&value>=0?value:fallback;
 const integerOr=(value,fallback=0)=>Math.max(0,Math.floor(finiteOr(value,fallback)));
@@ -29,6 +29,8 @@ function normalizeSave(raw){
  base.rackUpgrades=integerOr(raw.rackUpgrades);
  base.coolingUpgrades=integerOr(raw.coolingUpgrades);
  base.firmwareUpgrades=integerOr(raw.firmwareUpgrades);
+ base.poolUpgrades=integerOr(raw.poolUpgrades);
+ base.powerUpgrades=integerOr(raw.powerUpgrades);
  base.cooling=integerOr(raw.cooling);
  base.temp=Math.min(150,Math.max(25,finiteOr(raw.temp,30)));
  base.boostUntil=finiteOr(raw.boostUntil);
@@ -54,8 +56,10 @@ const expertProductionBonus=()=>1+g.rackUpgrades*.02+g.firmwareUpgrades*.01;
 const mult=i=>2**Math.floor(g.b[i]/10)*2**g.h*ACHIEVEMENT_BONUS**nA*(1+g.cores*.25);
 const rate=()=>1.05**g.t;
 const cost=i=>T[i][1]*25**Math.floor(g.b[i]/10);
-const tickCost=()=>5000*1.6**g.t;
+const powerCostFactor=()=>Math.max(.5,1-g.powerUpgrades*.02);
+const tickCost=()=>5000*1.6**g.t*powerCostFactor();
 const coolingCost=()=>1000*4**g.cooling;
+const offlineEfficiency=()=>Math.min(1,OFFLINE_EFFICIENCY+g.poolUpgrades*.02);
 const halvReq=()=>({i:unl()-1,n:20+Math.max(0,g.h-4)*15});
 const prestigeCost=()=>1e15*(g.cores+1)**2;
 const prestigeReward=()=>g.s>=prestigeCost()&&g.tot>=prestigeCost()?1:0;
@@ -72,10 +76,10 @@ let offlineGain=0,offlineReport="";
 if(offlineSeconds>=60){
  const offlineStart=g.s;
  const steps=Math.ceil(offlineSeconds/.05),stepDuration=offlineSeconds/steps;
- for(let i=0;i<steps;i++)step(stepDuration,OFFLINE_EFFICIENCY);
+ for(let i=0;i<steps;i++)step(stepDuration,offlineEfficiency());
  offlineGain=g.s-offlineStart;
  g.last=Date.now();
- offlineReport="Offlinebonus: +"+formatBits(offlineGain)+" Bits in "+Math.round(offlineSeconds/60)+" min (50%, maximaal 8 uur).";
+ offlineReport="Offlinebonus: +"+formatBits(offlineGain)+" Bits in "+Math.round(offlineSeconds/60)+" min ("+Math.round(offlineEfficiency()*100)+"%, maximaal 8 uur).";
 }
 
 function buy(i,ten){const n=ten?10-g.b[i]%10:1,c=cost(i)*n;if(i<unl()&&g.s>=c){g.s-=c;g.a[i]+=n;g.b[i]+=n}}
@@ -150,8 +154,8 @@ $("prestigebtn").onclick=()=>{
  save();
  toast(reward+" serverkern"+(reward===1?"":"en")+" en Expert Mining-punt verkregen");
 };
-function buyExpertUpgrade(level,name){
- if(g.expertPoints<1)return;
+function buyExpertUpgrade(level,name,maxLevel=Infinity){
+ if(g.expertPoints<1||g[level]>=maxLevel)return;
  g.expertPoints--;
  g[level]++;
  const saved=save();
@@ -161,6 +165,8 @@ function buyExpertUpgrade(level,name){
 $("rackbtn").onclick=()=>buyExpertUpgrade("rackUpgrades","Serverrack");
 $("coolingUpgradeBtn").onclick=()=>buyExpertUpgrade("coolingUpgrades","Koelinstallatie");
 $("firmwareUpgradeBtn").onclick=()=>buyExpertUpgrade("firmwareUpgrades","Miningfirmware");
+$("poolUpgradeBtn").onclick=()=>buyExpertUpgrade("poolUpgrades","Miningpool",25);
+$("powerUpgradeBtn").onclick=()=>buyExpertUpgrade("powerUpgrades","Efficiënte voeding",25);
 addEventListener("keydown",e=>{
  if(e.key==="m"||e.key==="M")maxAll();
  if(e.key==="h"||e.key==="H")halve();
@@ -309,12 +315,18 @@ function draw(){
   $("firmwareUpgradeInfo").textContent="Niveau "+g.firmwareUpgrades+" · +"+g.firmwareUpgrades+"% Bits-opbrengst. Elke upgrade geeft +1%.";
   $("firmwareUpgradeBtn").textContent="Miningfirmware upgraden · 1 punt";
   $("firmwareUpgradeBtn").disabled=g.expertPoints<1;
+  $("poolUpgradeInfo").textContent="Niveau "+g.poolUpgrades+" · offline-efficiëntie "+Math.round(offlineEfficiency()*100)+"%. Elke upgrade geeft +2 procentpunt, tot maximaal 100%.";
+  $("poolUpgradeBtn").textContent=g.poolUpgrades>=25?"Miningpool maximaal":"Miningpool upgraden · 1 punt";
+  $("poolUpgradeBtn").disabled=g.expertPoints<1||g.poolUpgrades>=25;
+  $("powerUpgradeInfo").textContent="Niveau "+g.powerUpgrades+" · overklokken kost "+Math.round((1-powerCostFactor())*100)+"% minder. Elke upgrade geeft 2% korting, tot maximaal 50%.";
+  $("powerUpgradeBtn").textContent=g.powerUpgrades>=25?"Voeding maximaal":"Efficiënte voeding upgraden · 1 punt";
+  $("powerUpgradeBtn").disabled=g.expertPoints<1||g.powerUpgrades>=25;
   if(!$("statsTab").hidden)drawStats();
 }
 function drawStats(){
  const ps=currentProduction();
  const gpuCount=g.a.reduce((total,count)=>total+count,0);
- const offlineText=offlineGain?formatBits(offlineGain)+" Bits in "+Math.round(offlineSeconds/60)+" min (50%, max. 8 uur)":"Nog geen offline opbrengst";
+ const offlineText=offlineGain?formatBits(offlineGain)+" Bits in "+Math.round(offlineSeconds/60)+" min ("+Math.round(offlineEfficiency()*100)+"%, max. 8 uur)":"Nog geen offline opbrengst";
  $("stats").innerHTML=[
   ["Huidige Bits",formatBits(g.s)],
   ["Productie",f(ps)+" Bits/s"],
