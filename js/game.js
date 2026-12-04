@@ -3,9 +3,9 @@ const gpu=i=>{const c=T[i][2],n=i<2?1:i<5?2:3,fw=92/n;let fans="";
  for(let k=0;k<n;k++){const cx=22+fw*k+fw/2,cy=32,r=Math.min(19,fw/2-2);
   fans+=`<circle cx="${cx}" cy="${cy}" r="${r+2}" fill="#07080b"/><g class="fan">${[0,60,120,180,240,300].map(a=>`<ellipse cx="${cx}" cy="${cy-r*.55}" rx="${r*.26}" ry="${r*.5}" fill="${c}" opacity=".9" transform="rotate(${a} ${cx} ${cy})"/>`).join("")}</g><circle cx="${cx}" cy="${cy}" r="3.5" fill="#07080b" stroke="${c}"/>`}
  return `<svg id="g${i}" class="gpu" viewBox="0 0 132 64"><rect x="0" y="2" width="8" height="58" rx="1" fill="#9aa0ab"/><rect x="6" y="5" width="122" height="52" rx="4" fill="#17261f"/><rect x="30" y="57" width="64" height="4" fill="#d4af37"/><rect x="100" y="1" width="20" height="6" rx="1" fill="#2a2d3a"/><rect x="14" y="5" width="106" height="54" rx="6" fill="#14151b" stroke="${c}" stroke-width="1.5"/><rect x="14" y="54" width="106" height="3" fill="${c}" opacity=".8"/>${fans}</svg>`};
-const fresh=()=>({s:10,a:Array(8).fill(0),b:Array(8).fill(0),t:0,h:0,tot:0,ab:Array(9).fill(0),ach:{},clicks:0,cores:0,cooling:0,temp:30,boostUntil:0,boostCharges:0,last:Date.now()});
+const fresh=()=>({s:10,a:Array(8).fill(0),b:Array(8).fill(0),t:0,h:0,tot:0,ab:Array(9).fill(0),ach:{},clicks:0,cores:0,rackPoints:0,rackUpgrades:0,cooling:0,temp:30,boostUntil:0,boostCharges:0,last:Date.now()});
 const STORAGE_KEY="hashdim1";
-const SAVE_VERSION=3;
+const SAVE_VERSION=4;
 const arrayOr=(value,length,validator)=>Array.from({length},(_,i)=>validator(value?.[i])?value[i]:0);
 const finiteOr=(value,fallback=0)=>typeof value==="number"&&Number.isFinite(value)&&value>=0?value:fallback;
 const integerOr=(value,fallback=0)=>Math.max(0,Math.floor(finiteOr(value,fallback)));
@@ -25,6 +25,8 @@ function normalizeSave(raw){
  base.ab=arrayOr(raw.ab,9,v=>Number.isInteger(v)&&v>=0&&v<=2);
  base.clicks=integerOr(raw.clicks);
  base.cores=integerOr(raw.cores);
+ base.rackPoints=integerOr(raw.rackPoints);
+ base.rackUpgrades=integerOr(raw.rackUpgrades);
  base.cooling=integerOr(raw.cooling);
  base.temp=Math.min(150,Math.max(25,finiteOr(raw.temp,30)));
  base.boostUntil=finiteOr(raw.boostUntil);
@@ -46,9 +48,10 @@ const unl=()=>Math.min(8,4+g.h);
 let nA=Object.keys(g.ach||{}).length;
 const boostActive=()=>Date.now()<g.boostUntil;
 const boostFactor=()=>boostActive()?1.5:1;
+const rackBonus=()=>1+g.rackUpgrades*.02;
 const mult=i=>2**Math.floor(g.b[i]/10)*2**g.h*ACHIEVEMENT_BONUS**nA*(1+g.cores*.25);
 const rate=()=>1.05**g.t;
-const cost=i=>T[i][1]*10**Math.floor(g.b[i]/10);
+const cost=i=>T[i][1]*25**Math.floor(g.b[i]/10);
 const tickCost=()=>5000*1.6**g.t;
 const coolingCost=()=>1000*4**g.cooling;
 const halvReq=()=>({i:unl()-1,n:20+Math.max(0,g.h-4)*15});
@@ -108,9 +111,9 @@ $("settingsTabBtn").onclick=()=>showTab("settings");
 
 $("minebtn").onclick=()=>{
  g.clicks++;
- const ps=g.a[0]*mult(0)*rate()*BIT_OUTPUT_SCALE*thermalFactor();
+ const ps=baseProduction();
  const streak=g.clicks%10===0?2:1;
- const yield=(Math.max(.1,ps*.02))*streak;
+ const yield=Math.max(.1,ps*.02)*streak*rackBonus();
  g.s+=yield;
  g.tot+=yield;
  if(g.clicks%50===0)g.boostCharges++;
@@ -131,6 +134,7 @@ $("prestigebtn").onclick=()=>{
  if(reward<1)return;
  g.s-=prestigeCost();
  g.cores+=reward;
+ g.rackPoints+=reward;
  g.s=10;
  g.a=Array(8).fill(0);
  g.b=Array(8).fill(0);
@@ -141,7 +145,15 @@ $("prestigebtn").onclick=()=>{
  g.boostCharges=0;
  g.temp=30;
  save();
- toast(reward+" serverkern"+(reward===1?"":"en")+" verkregen");
+ toast(reward+" serverkern"+(reward===1?"":"en")+" en upgradepunt verkregen");
+};
+$("rackbtn").onclick=()=>{
+ if(g.rackPoints<1)return;
+ g.rackPoints--;
+ g.rackUpgrades++;
+ save();
+ draw();
+ toast("Serverrack verbeterd: +2% Bits-opbrengst");
 };
 addEventListener("keydown",e=>{
  if(e.key==="m"||e.key==="M")maxAll();
@@ -160,7 +172,8 @@ function auto(){
 }
 // Achievements
 const progressTo=(value,target)=>()=>Math.min(1,Math.max(0,value()/target));
-const currentProduction=()=>g.a[0]*mult(0)*rate()*BIT_OUTPUT_SCALE*thermalFactor();
+const baseProduction=()=>g.a[0]*mult(0)*rate()*BIT_OUTPUT_SCALE*thermalFactor();
+const currentProduction=()=>baseProduction()*rackBonus();
 const currentGpuCount=()=>g.a.reduce((total,count)=>total+count,0);
 const ACH=[
 ["🔌","Eerste GPU","Koop je eerste GPU",()=>g.b[0]>=1,progressTo(()=>g.b[0],1)],
@@ -219,7 +232,7 @@ function step(d,efficiency=1){
   updateTemperature(d);
   const throttle=thermalFactor(),effectiveEfficiency=efficiency*throttle;
   for(let i=7;i>0;i--)g.a[i-1]+=g.a[i]*mult(i)*r*d*effectiveEfficiency;
-  const p=g.a[0]*mult(0)*r*d*boostFactor()*BIT_OUTPUT_SCALE*effectiveEfficiency;g.s+=p;g.tot+=p;
+  const p=g.a[0]*mult(0)*r*d*boostFactor()*BIT_OUTPUT_SCALE*effectiveEfficiency*rackBonus();g.s+=p;g.tot+=p;
 }
 function tick(){
   const now=Date.now();let dt=Math.min((now-g.last)/1000,86400);g.last=now;
@@ -229,7 +242,7 @@ function tick(){
   draw();
 }
 function draw(){
-  const r=rate(),ps=g.a[0]*mult(0)*r*BIT_OUTPUT_SCALE*thermalFactor();
+  const r=rate(),ps=currentProduction();
   $("sats").textContent=formatBits(g.s);
   $("btc").textContent=g.s/1e8<1000?(g.s/1e8).toFixed(8):f(g.s/1e8);
   $("ps").textContent=f(ps);
@@ -277,13 +290,16 @@ function draw(){
   $("clickinfo").textContent="Klik ×"+f(Math.max(.1,ps*.02)*nextClickStreak)+" · Blokstreak: "+(g.clicks%10)+"/10 · "+g.clicks+" kliks";
 
   const expansionCost=prestigeCost(),reward=prestigeReward();
-  $("prestigeinfo").textContent=g.cores+" serverkernen · elke kern geeft +25% op alle GPU-multipliers · vereist "+f(expansionCost)+" Bits beschikbaar én totaal gemined. De expansie reset je huidige rig.";
-  $("prestigebtn").textContent=reward>0?"Serverexpansie starten · +25% permanent":"Vereist "+f(expansionCost)+" Bits";
+  $("prestigeinfo").textContent=g.cores+" serverkernen · elke kern geeft +25% op alle GPU-multipliers · vereist "+f(expansionCost)+" Bits beschikbaar én totaal gemined. De expansie reset je huidige rig en geeft 1 upgradepunt.";
+  $("prestigebtn").textContent=reward>0?"Serverexpansie starten · +25% permanent · +1 punt":"Vereist "+f(expansionCost)+" Bits";
   $("prestigebtn").disabled=reward<1;
+  $("rackinfo").textContent=g.rackPoints+" upgradepunt"+(g.rackPoints===1?"":"en")+" beschikbaar · Serverrack niveau "+g.rackUpgrades+" · +"+(g.rackUpgrades*2)+"% Bits-opbrengst. Elke upgrade geeft +2%.";
+  $("rackbtn").textContent="Upgrade serverrack · 1 punt";
+  $("rackbtn").disabled=g.rackPoints<1;
   if(!$("statsTab").hidden)drawStats();
 }
 function drawStats(){
- const ps=g.a[0]*mult(0)*rate()*BIT_OUTPUT_SCALE*thermalFactor();
+ const ps=currentProduction();
  const gpuCount=g.a.reduce((total,count)=>total+count,0);
  const offlineText=offlineGain?formatBits(offlineGain)+" Bits in "+Math.round(offlineSeconds/60)+" min (50%, max. 8 uur)":"Nog geen offline opbrengst";
  $("stats").innerHTML=[

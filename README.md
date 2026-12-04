@@ -17,13 +17,14 @@ Een kleine offline idle-game, gebaseerd op het originele Claude Artifact. Geen f
 - Knop **Nu opslaan** toegevoegd.
 - Sneltoetsen en lokale opslag duidelijker uitgelegd.
 - De Bits-opbrengst is teruggebracht tot 10% voor een langere voortgangscurve.
-- GPU-prijzen stijgen per tien kaarten met ×10; overklokken geeft +5% en de prijs stijgt met ×1,6 per upgrade.
+- GPU-prijzen stijgen per tien kaarten met ×25, waardoor het tempo later veel sterker afneemt; overklokken geeft +5% en de prijs stijgt met ×1,6 per upgrade.
 - Offline productie simuleert de volledige GPU-keten op 50% efficiëntie, tot maximaal 8 uur.
 - GPU-belasting en overklokken verhogen de gesimuleerde temperatuur; koeling verlaagt die en voorkomt productieverlies door throttling.
 - De achtergrondanimatie bevat subtiel bewegende HashForge-logo’s; het spel respecteert de systeeminstelling voor beperkte beweging.
 - Vanaf 1 biljoen Bits gebruikt de teller wetenschappelijke notatie. Halvings resetten ook autobuyers.
 - Serverexpansie vereist zowel voldoende Bits in je saldo als dezelfde totale mijnopbrengst; de prijs stijgt per serverkern en elke kern geeft +25% op GPU-multipliers.
 - Handmatige mining, tijdelijke boosts en serverexpansies toegevoegd.
+- Elke serverexpansie geeft een upgradepunt; besteed een punt aan een serverrack-upgrade voor +2% Bits-opbrengst.
 - Extra tabbladen voor statistieken, 39 achievements, thema en save-export/import.
 - Donkere interface opgefrist met een subtiele, bewegende Bits-achtergrond.
 - Achtergrondanimatie respecteert de systeeminstelling voor beperkte beweging.
