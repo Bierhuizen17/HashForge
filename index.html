@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HashForge – Build. Mine. Expand.</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<header class="brand">
+  <img class="brand-logo" src="hashforge-logo.png" alt="HashForge-logo met servers, Bitcoin-chip en vlam">
+  <div>
+    <h1>HashForge</h1>
+    <p class="brand-slogan">Build. Mine. Expand.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Spelonderdelen">
+  <button class="tab active" id="gameTabBtn" type="button">Mijnspel</button>
+  <button class="tab" id="statsTabBtn" type="button">Statistieken</button>
+  <button class="tab" id="achTabBtn" type="button">Achievements</button>
+  <button class="tab" id="settingsTabBtn" type="button">Instellingen</button>
+</nav>
+
+<section id="gameTab">
+<div class="top max-action">
+  <button id="maxbtn">Max alles (M)</button>
+  <button id="savebtn">Nu opslaan</button>
+</div>
+
+<div class="card">
+  <div class="mut">Je hebt</div>
+  <div class="big"><span id="sats">0</span> Bits</div>
+  <div class="mut">= <span id="btc">0</span> ₿ · <span id="ps">0</span> Bits/s</div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="mut" id="goal" style="margin-top:6px"></div>
+  <div class="mut offline-report" id="offlineReport" hidden></div>
+</div>
+
+  <div class="card mine-card">
+    <div>
+      <div class="name">Handmatig blok minen</div>
+      <div class="mut" id="clickinfo">Klik om extra Bits te verzamelen</div>
+    </div>
+    <div class="btns">
+      <button id="minebtn" class="mine-button">Mijn een blok</button>
+      <button id="boostbtn"></button>
+    </div>
+  </div>
+
+  <div class="card thermal-card">
+    <span class="heat-icon" id="heatIcon" role="img" aria-label="GPU-temperatuur">🔥</span>
+    <div class="thermal-details">
+      <div class="name">GPU-temperatuur</div>
+      <div class="mut" id="heatinfo"></div>
+      <div class="heat-track" id="heatTrack" role="progressbar" aria-label="GPU-temperatuur" aria-valuemin="25" aria-valuemax="150" aria-valuenow="30"><i id="heatbar"></i></div>
+    </div>
+    <div class="thermal-controls">
+      <strong id="heattemp">30 °C</strong>
+      <button id="coolbtn" type="button"></button>
+    </div>
+  </div>
+
+<div class="card row" id="tickrow">
+  <div><div class="name">Overklokken</div><div class="mut" id="tickinfo"></div></div>
+  <div class="mut">Alle GPU’s sneller</div>
+  <div class="btns"><button id="abt"></button><button id="tickbtn"></button></div>
+</div>
+
+<div id="tiers"></div>
+
+<div class="card halv">
+  <div class="name">Halving</div>
+  <div class="mut" id="halvinfo"></div>
+  <div class="top"><button id="halvbtn"></button></div>
+</div>
+
+<div class="card prestige-card">
+    <div class="name">Serverexpansie</div>
+    <div class="mut" id="prestigeinfo"></div>
+    <div class="top"><button id="prestigebtn"></button></div>
+</div>
+</section>
+
+<section id="statsTab" hidden>
+    <div class="card">
+      <div class="name">Statistieken</div>
+      <div class="stats-grid" id="stats"></div>
+    </div>
+</section>
+
+<section id="achievementsTab" hidden>
+    <div class="card achievement-card">
+      <div class="achievement-overview">
+        <div>
+          <div class="name">Achievement-archief</div>
+          <div class="mut"><span id="achn"></span> · elke achievement geeft +1% op alles</div>
+        </div>
+        <div class="achievement-total">
+          <div class="achievement-total-track"><i id="achTotalProgress"></i></div>
+          <small id="achTotalLabel"></small>
+        </div>
+      </div>
+      <div class="agrid" id="ach"></div>
+    </div>
+</section>
+
+<section id="settingsTab" hidden>
+  <div class="card">
+    <div class="name">Weergave</div>
+    <div class="top">
+      <button id="themebtn" type="button" disabled>Donker thema</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="name">Save beheren</div>
+    <div class="mut">Exporteer je voortgang of herstel een eerdere save.</div>
+    <textarea id="saveData" rows="5" spellcheck="false" aria-label="Savegegevens"></textarea>
+    <div class="top">
+      <button id="exportbtn" type="button">Exporteer save</button>
+      <button id="importbtn" type="button">Importeer save</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="name">Geavanceerd</div>
+    <div class="mut">Verwijdert alle voortgang en kan niet ongedaan worden gemaakt.</div>
+    <div class="top">
+      <button id="resetbtn" type="button" class="danger-button">Hard reset</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast"></div>
+<p class="mut">Sneltoetsen: M = Max alles, H = Halving. Opslag gebeurt lokaal in deze browser.</p>
+  <p class="mut">Elke GPU-tier produceert de tier eronder; tier 1 produceert Bits. Elke 10 gekocht = ×2. Elke halving ontgrendelt een nieuwe GPU (tot 8) en verdubbelt alles. Voortgang wordt automatisch opgeslagen.</p>
+</main>
+
+<script src="js/game.js" defer></script>
+</body>
+</html>
