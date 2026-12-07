@@ -56,7 +56,7 @@ const boostFactor=()=>boostActive()?1.5:1;
 const expertProductionBonus=()=>1+g.rackUpgrades*.02+g.firmwareUpgrades*.01;
 const mult=i=>2**Math.floor(g.b[i]/10)*2**g.h*ACHIEVEMENT_BONUS**nA*(1+g.cores*.25);
 const rate=()=>1.05**g.t;
-const cost=i=>T[i][1]*25**Math.floor(g.b[i]/10);
+const cost=i=>T[i][1]*30**Math.floor(g.b[i]/10);
 const powerCostFactor=()=>Math.max(.5,1-g.powerUpgrades*.02);
 const tickCost=()=>5000*1.6**g.t*powerCostFactor();
 const coolingCost=()=>1000*4**g.cooling;
@@ -85,7 +85,7 @@ if(offlineSeconds>=60){
 
 function buy(i,ten){const n=ten?10-g.b[i]%10:1,c=cost(i)*n;if(i<unl()&&g.s>=c){g.s-=c;g.a[i]+=n;g.b[i]+=n}}
 function maxAll(){
-  while(g.s>=tickCost()&&g.t<200&&g.s>=tickCost()*1){g.s-=tickCost();g.t++}
+  while(g.s>=tickCost()){g.s-=tickCost();g.t++}
   for(let i=unl()-1;i>=0;i--){let k=0;while(k++<500){const n=10-g.b[i]%10,c=cost(i);if(g.s>=c*n)buy(i,1);else if(g.s>=c)buy(i);else break}}
 }
 function halve(){const r=halvReq();if(g.a[r.i]>=r.n){g.h++;g.s=10;g.a.fill(0);g.b.fill(0);g.ab.fill(0);g.t=0}}

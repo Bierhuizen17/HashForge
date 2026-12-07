@@ -17,7 +17,7 @@ Een kleine offline idle-game, gebaseerd op het originele Claude Artifact. Geen f
 - Knop **Nu opslaan** toegevoegd.
 - Sneltoetsen en lokale opslag duidelijker uitgelegd.
 - De Bits-opbrengst is teruggebracht tot 10% voor een langere voortgangscurve.
-- GPU-prijzen stijgen per tien kaarten met ×25, waardoor het tempo later veel sterker afneemt; overklokken geeft +5% en de prijs stijgt met ×1,6 per upgrade.
+- GPU-prijzen stijgen per tien kaarten met ×30, waardoor het tempo later sterker afneemt; overklokken geeft +5% en de prijs stijgt met ×1,6 per upgrade.
 - GPU-autobuyers kosten 100× zoveel en kopen maximaal één GPU totaal per 30 seconden. Ze pauzeren bij 9/10 GPU’s; koop de 10e handmatig om de ×2-mijlpaal te halen en automatisering te hervatten. Overklokken blijft handmatig.
 - Offline productie simuleert de volledige GPU-keten op 50% efficiëntie, tot maximaal 3 uur.
 - GPU-belasting en overklokken verhogen de gesimuleerde temperatuur; koeling verlaagt die en voorkomt productieverlies door throttling.
