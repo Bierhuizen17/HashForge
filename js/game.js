@@ -13,7 +13,7 @@ const OFFLINE_CAP_SECONDS=10800;
 const OFFLINE_EFFICIENCY=.5;
 const AUTOBUYER_INTERVAL_SECONDS=30;
 const ACHIEVEMENT_BONUS=1.01;
-const BIT_OUTPUT_SCALE=.1;
+const BIT_OUTPUT_SCALE=.01;
 function normalizeSave(raw){
  const base=fresh();
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return base;
@@ -55,13 +55,13 @@ const boostActive=()=>Date.now()<g.boostUntil;
 const boostFactor=()=>boostActive()?1.5:1;
 const expertProductionBonus=()=>1+g.rackUpgrades*.02+g.firmwareUpgrades*.01;
 const mult=i=>2**Math.floor(g.b[i]/10)*2**g.h*ACHIEVEMENT_BONUS**nA*(1+g.cores*.25);
-const rate=()=>1.05**g.t;
-const cost=i=>T[i][1]*30**Math.floor(g.b[i]/10);
+const rate=()=>1.02**g.t;
+const cost=i=>T[i][1]*100**Math.floor(g.b[i]/10);
 const powerCostFactor=()=>Math.max(.5,1-g.powerUpgrades*.02);
-const tickCost=()=>5000*1.6**g.t*powerCostFactor();
+const tickCost=()=>10000*2**g.t*powerCostFactor();
 const coolingCost=()=>1000*4**g.cooling;
 const offlineEfficiency=()=>Math.min(1,OFFLINE_EFFICIENCY+g.poolUpgrades*.02);
-const halvReq=()=>({i:unl()-1,n:20+Math.max(0,g.h-4)*15});
+const halvReq=()=>({i:unl()-1,n:25+Math.max(0,g.h-4)*20});
 const prestigeCost=()=>1e15*(g.cores+1)**2;
 const prestigeReward=()=>g.s>=prestigeCost()&&g.tot>=prestigeCost()?1:0;
 const heatLoad=()=>g.a.reduce((load,count,i)=>load+count*mult(i),0)*rate();
@@ -120,7 +120,7 @@ $("minebtn").onclick=()=>{
  g.clicks++;
  const ps=baseProduction();
  const streak=g.clicks%10===0?2:1;
- const yield=Math.max(.1,ps*.02)*streak*expertProductionBonus();
+ const yield=Math.max(.01,ps*.02)*streak*expertProductionBonus();
  g.s+=yield;
  g.tot+=yield;
  if(g.clicks%50===0)g.boostCharges++;
@@ -300,7 +300,7 @@ function draw(){
   $("boostbtn").textContent=boostActive()?"Boost: "+seconds+"s":"Boost ×1.5 ("+g.boostCharges+")";
   $("boostbtn").disabled=boostActive()||g.boostCharges<1;
   const nextClickStreak=(g.clicks+1)%10===0?2:1;
-  $("clickinfo").textContent="Klik ×"+f(Math.max(.1,ps*.02)*nextClickStreak)+" · Blokstreak: "+(g.clicks%10)+"/10 · "+g.clicks+" kliks";
+  $("clickinfo").textContent="Klik ×"+f(Math.max(.01,ps*.02)*nextClickStreak)+" · Blokstreak: "+(g.clicks%10)+"/10 · "+g.clicks+" kliks";
 
   const expansionCost=prestigeCost(),reward=prestigeReward();
   $("prestigeinfo").textContent=g.cores+" serverkernen · elke kern geeft +25% op alle GPU-multipliers · vereist "+f(expansionCost)+" Bits beschikbaar én totaal gemined. De expansie reset je huidige rig en geeft 1 Expert Mining-punt.";
