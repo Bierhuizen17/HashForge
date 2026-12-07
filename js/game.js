@@ -3,14 +3,15 @@ const gpu=i=>{const c=T[i][2],n=i<2?1:i<5?2:3,fw=92/n;let fans="";
  for(let k=0;k<n;k++){const cx=22+fw*k+fw/2,cy=32,r=Math.min(19,fw/2-2);
   fans+=`<circle cx="${cx}" cy="${cy}" r="${r+2}" fill="#07080b"/><g class="fan">${[0,60,120,180,240,300].map(a=>`<ellipse cx="${cx}" cy="${cy-r*.55}" rx="${r*.26}" ry="${r*.5}" fill="${c}" opacity=".9" transform="rotate(${a} ${cx} ${cy})"/>`).join("")}</g><circle cx="${cx}" cy="${cy}" r="3.5" fill="#07080b" stroke="${c}"/>`}
  return `<svg id="g${i}" class="gpu" viewBox="0 0 132 64"><rect x="0" y="2" width="8" height="58" rx="1" fill="#9aa0ab"/><rect x="6" y="5" width="122" height="52" rx="4" fill="#17261f"/><rect x="30" y="57" width="64" height="4" fill="#d4af37"/><rect x="100" y="1" width="20" height="6" rx="1" fill="#2a2d3a"/><rect x="14" y="5" width="106" height="54" rx="6" fill="#14151b" stroke="${c}" stroke-width="1.5"/><rect x="14" y="54" width="106" height="3" fill="${c}" opacity=".8"/>${fans}</svg>`};
-const fresh=()=>({s:10,a:Array(8).fill(0),b:Array(8).fill(0),t:0,h:0,tot:0,ab:Array(9).fill(0),ach:{},clicks:0,cores:0,expertPoints:0,rackUpgrades:0,coolingUpgrades:0,firmwareUpgrades:0,poolUpgrades:0,powerUpgrades:0,cooling:0,temp:30,boostUntil:0,boostCharges:0,last:Date.now()});
+const fresh=()=>({s:10,a:Array(8).fill(0),b:Array(8).fill(0),t:0,h:0,tot:0,ab:Array(8).fill(0),ach:{},clicks:0,cores:0,expertPoints:0,rackUpgrades:0,coolingUpgrades:0,firmwareUpgrades:0,poolUpgrades:0,powerUpgrades:0,cooling:0,temp:30,boostUntil:0,boostCharges:0,last:Date.now()});
 const STORAGE_KEY="hashdim1";
 const SAVE_VERSION=6;
 const arrayOr=(value,length,validator)=>Array.from({length},(_,i)=>validator(value?.[i])?value[i]:0);
 const finiteOr=(value,fallback=0)=>typeof value==="number"&&Number.isFinite(value)&&value>=0?value:fallback;
 const integerOr=(value,fallback=0)=>Math.max(0,Math.floor(finiteOr(value,fallback)));
-const OFFLINE_CAP_SECONDS=28800;
+const OFFLINE_CAP_SECONDS=10800;
 const OFFLINE_EFFICIENCY=.5;
+const AUTOBUYER_INTERVAL_SECONDS=30;
 const ACHIEVEMENT_BONUS=1.01;
 const BIT_OUTPUT_SCALE=.1;
 function normalizeSave(raw){
@@ -22,7 +23,7 @@ function normalizeSave(raw){
  base.t=integerOr(raw.t);
  base.h=integerOr(raw.h);
  base.tot=finiteOr(raw.tot);
- base.ab=arrayOr(raw.ab,9,v=>Number.isInteger(v)&&v>=0&&v<=2);
+ base.ab=arrayOr(raw.ab,8,v=>Number.isInteger(v)&&v>=0&&v<=2);
  base.clicks=integerOr(raw.clicks);
  base.cores=integerOr(raw.cores);
  base.expertPoints=integerOr(raw.expertPoints,integerOr(raw.rackPoints));
@@ -79,7 +80,7 @@ if(offlineSeconds>=60){
  for(let i=0;i<steps;i++)step(stepDuration,offlineEfficiency());
  offlineGain=g.s-offlineStart;
  g.last=Date.now();
- offlineReport="Offlinebonus: +"+formatBits(offlineGain)+" Bits in "+Math.round(offlineSeconds/60)+" min ("+Math.round(offlineEfficiency()*100)+"%, maximaal 8 uur).";
+ offlineReport="Offlinebonus: +"+formatBits(offlineGain)+" Bits in "+Math.round(offlineSeconds/60)+" min ("+Math.round(offlineEfficiency()*100)+"%, maximaal 3 uur).";
 }
 
 function buy(i,ten){const n=ten?10-g.b[i]%10:1,c=cost(i)*n;if(i<unl()&&g.s>=c){g.s-=c;g.a[i]+=n;g.b[i]+=n}}
@@ -95,7 +96,6 @@ $("tiers").innerHTML=T.map((t,i)=>`<div class="card row" id="r${i}">
 <div class="mut" id="m${i}"></div>
 <div class="btns"><button id="b1${i}"></button><button id="b10${i}"></button><button id="ab${i}"></button></div></div>`).join("");
 T.forEach((t,i)=>{$("b1"+i).onclick=()=>buy(i);$("b10"+i).onclick=()=>buy(i,1);$("ab"+i).onclick=()=>abClick(i)});
-$("abt").onclick=()=>abClick(8);
 $("tickbtn").onclick=()=>{if(g.s>=tickCost()){g.s-=tickCost();g.t++}};
 $("coolbtn").onclick=()=>{const c=coolingCost();if(g.s>=c){g.s-=c;g.cooling++;g.temp=Math.max(25,g.temp-8)}};
 $("halvbtn").onclick=halve;
@@ -147,7 +147,7 @@ $("prestigebtn").onclick=()=>{
  g.b=Array(8).fill(0);
  g.t=0;
  g.h=0;
- g.ab=Array(9).fill(0);
+ g.ab=Array(8).fill(0);
  g.boostUntil=0;
  g.boostCharges=0;
  g.temp=30;
@@ -174,13 +174,13 @@ addEventListener("keydown",e=>{
 });
 
 // Autobuyers
-const abCost=i=>i<8?T[i][1]*1e6:1e8;
-const abT=(el,i)=>{el.textContent=g.ab[i]?(g.ab[i]==1?"Auto: AAN":"Auto: UIT"):"Auto · "+f(abCost(i));el.disabled=!g.ab[i]&&g.s<abCost(i)};
+const abCost=i=>T[i][1]*1e6;
+const autobuyerAtMilestone=i=>g.b[i]%10===9;
+const abT=(el,i)=>{el.textContent=g.ab[i]?(g.ab[i]==1?(autobuyerAtMilestone(i)?"Auto: handmatig (9/10)":"Auto: AAN"):"Auto: UIT"):"Auto · "+f(abCost(i));el.disabled=!g.ab[i]&&g.s<abCost(i);el.title=g.ab[i]==1?"Koopt maximaal 1 GPU totaal per "+AUTOBUYER_INTERVAL_SECONDS+" seconden en pauzeert bij 9/10 in deze tier. Koop GPU 10 handmatig voor ×2 en om te hervatten.":g.ab[i]==2?"Autobuyer staat uit":""};
 function abClick(i){if(!g.ab[i]){const c=abCost(i);if(g.s>=c){g.s-=c;g.ab[i]=1}}else g.ab[i]=g.ab[i]==1?2:1}
 let ac=0;
 function auto(){
-  for(let i=unl()-1;i>=0;i--)if(g.ab[i]==1){const n=10-g.b[i]%10,c=cost(i);if(g.s>=c*n)buy(i,1);else if(g.s>=c)buy(i)}
-  if(g.ab[8]==1&&g.s>=tickCost()){g.s-=tickCost();g.t++}
+  for(let i=unl()-1;i>=0;i--)if(g.ab[i]==1&&g.b[i]%10<9&&g.s>=cost(i)){buy(i);return}
 }
 // Achievements
 const progressTo=(value,target)=>()=>Math.min(1,Math.max(0,value()/target));
@@ -210,7 +210,7 @@ const ACH=[
 ["🌡️","Zware overklok","Koop 50 overklok-upgrades",()=>g.t>=50,progressTo(()=>g.t,50)],
 ["🌱","Tweede halving","Voer 2 halvings uit",()=>g.h>=2,progressTo(()=>g.h,2)],
 ["🌳","Derde halving","Voer 3 halvings uit",()=>g.h>=3,progressTo(()=>g.h,3)],
-["♾️","Altijd aan","Activeer alle negen autobuyers",()=>g.ab.filter(x=>x>0).length>=9,progressTo(()=>g.ab.filter(x=>x>0).length,9)],
+["♾️","Altijd aan","Activeer alle acht GPU-autobuyers",()=>g.ab.filter(x=>x>0).length>=8,progressTo(()=>g.ab.filter(x=>x>0).length,8)],
 ["⛏️","Vaste handen","Klik 100 keer handmatig",()=>g.clicks>=100,progressTo(()=>g.clicks,100)],
 ["🔨","Bloksmid","Klik 1.000 keer handmatig",()=>g.clicks>=1000,progressTo(()=>g.clicks,1000)],
 ["⚡","Boostern","Activeer je eerste tijdelijke boost",()=>g.boostCharges<g.clicks&&g.boostUntil>0,()=>g.boostUntil>0?1:0],
@@ -250,7 +250,7 @@ function tick(){
   const now=Date.now();let dt=Math.min((now-g.last)/1000,86400);g.last=now;
   if(dt<0)dt=0;
   const n=Math.min(Math.max(1,Math.ceil(dt/0.05)),2000),d=dt/n;
-  for(let k=0;k<n;k++)step(d);ac+=dt;if(ac>=.25){ac=0;auto()}checkAch();
+  for(let k=0;k<n;k++)step(d);ac+=dt;if(ac>=AUTOBUYER_INTERVAL_SECONDS){ac%=AUTOBUYER_INTERVAL_SECONDS;auto()}checkAch();
   draw();
 }
 function draw(){
@@ -276,7 +276,7 @@ function draw(){
   $("prog").style.width=(pr*100)+"%";
   $("goal").textContent=pr>=1?"Alle 21 miljoen ₿ gemined! Jij bent Satoshi.":"Doel: 21 miljoen ₿ minen · "+(pr*100).toFixed(pr<.01?6:2)+"% · totaal "+f(g.tot)+" Bits";
   $("tickinfo").textContent="Snelheid ×"+r.toFixed(2)+" ("+g.t+" upgrades)";
-  $("tickbtn").textContent="Kosten: "+f(tickCost());$("tickbtn").disabled=g.s<tickCost();abT($("abt"),8);
+  $("tickbtn").textContent="Kosten: "+f(tickCost());$("tickbtn").disabled=g.s<tickCost();
   const u=unl();
   T.forEach((t,i)=>{
     const row=$("r"+i),open=i<u;
@@ -326,7 +326,7 @@ function draw(){
 function drawStats(){
  const ps=currentProduction();
  const gpuCount=g.a.reduce((total,count)=>total+count,0);
- const offlineText=offlineGain?formatBits(offlineGain)+" Bits in "+Math.round(offlineSeconds/60)+" min ("+Math.round(offlineEfficiency()*100)+"%, max. 8 uur)":"Nog geen offline opbrengst";
+ const offlineText=offlineGain?formatBits(offlineGain)+" Bits in "+Math.round(offlineSeconds/60)+" min ("+Math.round(offlineEfficiency()*100)+"%, max. 3 uur)":"Nog geen offline opbrengst";
  $("stats").innerHTML=[
   ["Huidige Bits",formatBits(g.s)],
   ["Productie",f(ps)+" Bits/s"],
